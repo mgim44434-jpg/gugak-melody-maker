@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>국악 5음 음계 가락 만들기</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Arial", "Apple SD Gothic Neo", sans-serif;
+      background: linear-gradient(135deg, #111111, #1b1b1b, #2b2118);
+      color: #ffffff;
+      text-align: center;
+      padding: 30px 15px;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 25px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(255, 205, 120, 0.15);
+      color: #ffd166;
+      font-size: 15px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255, 209, 102, 0.4);
+    }
+
+    h1 {
+      font-size: 42px;
+      margin: 10px 0;
+      color: #ffd166;
+      text-shadow: 0 0 18px rgba(255, 209, 102, 0.5);
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: #dddddd;
+      line-height: 1.6;
+      margin-bottom: 25px;
+    }
+
+    .main-card {
+      background: rgba(30, 30, 30, 0.95);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 0 30px rgba(255, 209, 102, 0.25);
+      border: 1px solid rgba(255, 209, 102, 0.25);
+    }
+
+    .section-title {
+      font-size: 24px;
+      margin: 8px 0 18px;
+      color: #ffffff;
+    }
+
+    .note-buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin: 25px 0;
+    }
+
+    .note {
+      width: 105px;
+      height: 105px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      font-size: 28px;
+      font-weight: bold;
+      color: #ffffff;
+      background: #333333;
+      box-shadow: 0 0 15px rgba(255, 209, 102, 0.5);
+      transition: 0.2s;
+    }
+
+    .note span {
+      display: block;
+      font-size: 13px;
+      margin-top: 6px;
+      font-weight: normal;
+      color: #dddddd;
+    }
+
+    .note:hover {
+      transform: translateY(-5px) scale(1.05);
+      background: #ffd166;
+      color: #111111;
+      box-shadow: 0 0 25px rgba(255, 209, 102, 0.9);
+    }
+
+    .note:hover span {
+      color: #333333;
+    }
+
+    .note.active {
+      background: #7cff00;
+      color: #111111;
+      transform: scale(1.12);
+      box-shadow: 0 0 25px rgba(124, 255, 0, 0.9);
+    }
+
+    .melody-area {
+      margin-top: 25px;
+      padding: 22px;
+      background: #222222;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .melody-label {
+      font-size: 16px;
+      color: #bbbbbb;
+      margin-bottom: 10px;
+    }
+
+    #melodyBox {
+      min-height: 70px;
+      font-size: 31px;
+      color: #7cff00;
+      letter-spacing: 8px;
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+
+    .controls {
+      margin-top: 25px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .controls button {
+      padding: 14px 22px;
+      border: none;
+      border-radius: 999px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .controls button:hover {
+      transform: translateY(-3px);
+    }
+
+    .play {
+      background: #06d6a0;
+      color: #111111;
+    }
+
+    .random {
+      background: #118ab2;
+      color: #ffffff;
+    }
+
+    .clear {
+      background: #ef476f;
+      color: #ffffff;
+    }
+
+    .slow {
+      background: #ffd166;
+      color: #111111;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .info-card {
+      background: #181818;
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .info-card h3 {
+      margin: 0 0 10px;
+      color: #ffd166;
+      font-size: 18px;
+    }
+
+    .info-card p {
+      margin: 0;
+      color: #dddddd;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .activity {
+      margin-top: 24px;
+      text-align: left;
+      background: rgba(255, 209, 102, 0.08);
+      padding: 22px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 209, 102, 0.2);
+    }
+
+    .activity h3 {
+      margin-top: 0;
+      color: #ffd166;
+    }
+
+    .activity ol {
+      margin-bottom: 0;
+      line-height: 1.8;
+      color: #eeeeee;
+    }
+
+    footer {
+      margin-top: 24px;
+      color: #aaaaaa;
+      font-size: 14px;
+    }
+
+    @media (max-width: 700px) {
+      h1 {
+        font-size: 32px;
+      }
+
+      .subtitle {
+        font-size: 16px;
+      }
+
+      .note {
+        width: 88px;
+        height: 88px;
+        font-size: 24px;
+      }
+
+      #melodyBox {
+        font-size: 25px;
+        letter-spacing: 5px;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .main-card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">국악놀이와 AI 융합 창작</div>
+      <h1>국악 5음 음계 가락 만들기</h1>
+      <p class="subtitle">
+        궁·상·각·치·우를 눌러 나만의 짧은 국악 가락을 만들고,<br />
+        완성한 가락을 바로 들어보는 웹 기반 음악 창작 프로그램입니다.
+      </p>
+    </header>
+
+    <main class="main-card">
+      <h2 class="section-title">1. 음을 선택해 보세요</h2>
+
+      <div class="note-buttons">
+        <button class="note" onclick="addNote('궁', 261.63, this)">
+          궁
+          <span>중심음</span>
+        </button>
+
+        <button class="note" onclick="addNote('상', 293.66, this)">
+          상
+          <span>두 번째 음</span>
+        </button>
+
+        <button class="note" onclick="addNote('각', 329.63, this)">
+          각
+          <span>세 번째 음</span>
+        </button>
+
+        <button class="note" onclick="addNote('치', 392.00, this)">
+          치
+          <span>네 번째 음</span>
+        </button>
+
+        <button class="note" onclick="addNote('우', 440.00, this)">
+          우
+          <span>다섯 번째 음</span>
+        </button>
+      </div>
+
+      <div class="melody-area">
+        <div class="melody-label">내가 만든 가락</div>
+        <div id="melodyBox">아직 가락이 없습니다</div>
+      </div>
+
+      <div class="controls">
+        <button class="play" onclick="playMelody(0.45)">가락 연주하기</button>
+        <button class="slow" onclick="playMelody(0.75)">천천히 듣기</button>
+        <button class="random" onclick="makeRandomMelody()">랜덤 가락 만들기</button>
+        <button class="clear" onclick="clearMelody()">다시 만들기</button>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <h3>국악 요소</h3>
+          <p>
+            전통 5음 음계인 궁·상·각·치·우를 활용하여 국악적인 선율감을 경험할 수 있습니다.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <h3>창작 활동</h3>
+          <p>
+            학생이 직접 음을 선택하고 배열하며 자신만의 짧은 가락을 만들 수 있습니다.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <h3>교육 활용</h3>
+          <p>
+            노트북, 태블릿, 스마트폰에서 실행 가능하여 초등 음악 수업에 활용할 수 있습니다.
+          </p>
+        </div>
+      </div>
+
+      <div class="activity">
+        <h3>수업 활동 안내</h3>
+        <ol>
+          <li>궁·상·각·치·우 중 원하는 음을 눌러 8음 정도의 짧은 가락을 만듭니다.</li>
+          <li>‘가락 연주하기’를 눌러 자신이 만든 가락을 들어봅니다.</li>
+          <li>친구의 가락과 비교하며 비슷한 점과 다른 점을 이야기합니다.</li>
+          <li>어떤 가락이 더 국악적으로 느껴지는지 이유를 발표합니다.</li>
+        </ol>
+      </div>
+    </main>
+
+    <footer>
+      Web Audio API를 활용한 HTML 기반 국악 창작 프로그램
+    </footer>
+  </div>
+
+  <script>
+    // 사용자가 만든 가락을 저장하는 배열
+    let melody = [];
+
+    // 브라우저에서 소리를 만들기 위한 오디오 객체
+    let audioContext;
+
+    // AudioContext는 사용자가 버튼을 누른 뒤 생성하는 것이 안정적임
+    function getAudioContext() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      return audioContext;
+    }
+
+    // 음을 눌렀을 때 실행되는 함수
+    function addNote(name, freq, button) {
+      melody.push({
+        name: name,
+        freq: freq
+      });
+
+      updateMelodyBox();
+
+      // 버튼을 눌렀다는 시각적 효과
+      button.classList.add("active");
+      setTimeout(function () {
+        button.classList.remove("active");
+      }, 200);
+
+      // 누른 음을 바로 들려줌
+      playOneNote(freq, 0.3);
+    }
+
+    // 화면에 현재 만든 가락을 표시하는 함수
+    function updateMelodyBox() {
+      const melodyBox = document.getElementById("melodyBox");
+
+      if (melody.length === 0) {
+        melodyBox.innerText = "아직 가락이 없습니다";
+      } else {
+        melodyBox.innerText = melody.map(function (note) {
+          return note.name;
+        }).join(" ");
+      }
+    }
+
+    // 음 하나를 재생하는 함수
+    function playOneNote(freq, duration) {
+      const ctx = getAudioContext();
+
+      const oscillator = ctx.createOscillator();
+      const gainNode = ctx.createGain();
+
+      oscillator.type = "sine";
+      oscillator.frequency.value = freq;
+
+      // 소리가 갑자기 끊기지 않도록 점점 작아지게 설정
+      gainNode.gain.setValueAtTime(0.25, ctx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+      oscillator.connect(gainNode);
+      gainNode.connect(ctx.destination);
+
+      oscillator.start();
+      oscillator.stop(ctx.currentTime + duration);
+    }
+
+    // 완성된 가락을 처음부터 끝까지 재생하는 함수
+    function playMelody(speed) {
+      if (melody.length === 0) {
+        alert("먼저 궁·상·각·치·우를 눌러 가락을 만들어 주세요!");
+        return;
+      }
+
+      const ctx = getAudioContext();
+
+      melody.forEach(function (note, index) {
+        const oscillator = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+
+        oscillator.type = "sine";
+        oscillator.frequency.value = note.freq;
+
+        const startTime = ctx.currentTime + index * speed;
+        const endTime = startTime + speed * 0.8;
+
+        gainNode.gain.setValueAtTime(0.3, startTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, endTime);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(ctx.destination);
+
+        oscillator.start(startTime);
+        oscillator.stop(endTime);
+      });
+    }
+
+    // 랜덤으로 8개의 음을 만들어주는 함수
+    function makeRandomMelody() {
+      const notes = [
+        { name: "궁", freq: 261.63 },
+        { name: "상", freq: 293.66 },
+        { name: "각", freq: 329.63 },
+        { name: "치", freq: 392.00 },
+        { name: "우", freq: 440.00 }
+      ];
+
+      melody = [];
+
+      for (let i = 0; i < 8; i++) {
+        const randomIndex = Math.floor(Math.random() * notes.length);
+        melody.push(notes[randomIndex]);
+      }
+
+      updateMelodyBox();
+      playMelody(0.45);
+    }
+
+    // 만든 가락을 지우는 함수
+    function clearMelody() {
+      melody = [];
+      updateMelodyBox();
+    }
+  </script>
+</body>
+</html>
